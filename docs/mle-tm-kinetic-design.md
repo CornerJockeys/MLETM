@@ -20,26 +20,29 @@ Use MLETM as the development and testing workspace for individual Trackmania lea
 
 Use COTD division placements and trophy points as separate signals. Capture source, account identity, observation time, the selected COTD window and its completeness. Review missing, stale or conflicting evidence. Set weights, minimum samples and division boundaries using MLE policy and a reviewed sample. Production values remain open.
 
-### FFA Elo
+### FFA Elo — next-season baseline
 
-Use verified individual finishes and opponent ratings. The MLETM reference lives in `bot/scrims/src/services/elo-formula.ts` and `elo-batch.ts`. Compare its behavior with the approved MLE rating policy before selecting constants. The existing prototype has a decaying K-factor; the MLE design should avoid Zenith's intentional early-season volatility. Do not adopt Zenith's weights by default.
+Use MLE's Elo-versus-Elo approach as the starting point. Develop original TM-specific adjustments for individual FFA placements and any approved performance or margin signals. Preserve the existing distinction between matches and scrims, with matches carrying more weight.
 
-Keep the FFA calculation as a design reference. Decide whether a rating update occurs per round or per completed scrim, how to handle ties and DNFs, and whether to normalize comparisons. No weights are approved here. Use pre-update ratings consistently within each update and retain a correction trail.
+The MLETM prototype in `bot/scrims/src/services/elo-formula.ts` and `elo-batch.ts` provides a reference for individual finishes and opponent ratings. Review it against the MLE Elo service before adopting its behavior. Do not inherit Zenith's weights or intentional early-season volatility. Verify whether any existing K-factor decay is appropriate for MLE.
 
-### Performance and salary
+The first season on the new backend should establish a benchmark. Record formula versions, inputs, rating changes and corrections so staff can evaluate the results. Tune the implementation when evidence warrants it. The initial formula is a testable policy, not a permanent commitment.
 
-A salary defines a provisional expected time for each map. More verified appearances on that map can imply a faster expected time, with improvement bounded over time. Use the same timing basis and comparable conditions. A score of 50 can mean meeting the target. It is a proposed reference point, not an observed population average.
+### Salary and deferred expected-time model
 
-| Input | Purpose |
+Start with MLE's salary approach as the reference. The existing Elo service uses the lowest and highest valid Elo over the last 14 days and current Elo to calculate salary Elo, then looks up salary by division. Evaluate that approach for TM and document any approved differences.
+
+| Input | Initial direction |
 | --- | --- |
-| Salary | Starting expected performance |
-| Map and verified appearances | Map-specific expectation and familiarity |
-| Verified times and finishes | Observed performance |
-| Match or scrim | Matches carry greater salary weight under approved MLE rules |
+| Opponent Elo and verified FFA results | Core rating inputs |
+| TM performance or margin adjustments | Design and test original MLE TM rules |
+| Match or scrim | Matches carry greater weight |
+| Salary Elo and division | Salary lookup and rankout policy |
+| Expected times by salary and map experience | Deferred for the first season |
 
-Keep time-based performance, competitive Elo, proposed salary and published salary distinct. Define the improvement curve and score scale as versioned policy. The examples discussed so far are illustrative. Freeze benchmark versions during evaluation periods, avoid retroactive changes, and mark insufficient evidence explicitly. Do not infer practice hours from results. Check for incentives to avoid maps, for double counting, and for salary oscillation.
+The proposed time model remains a future research idea. Do not use expected times, a 50-point time score or map-experience curves in the initial Elo or salary calculation. Verified times may still be retained for results and later analysis.
 
-Salary adjustments should reflect sustained verified performance. Set the match/scrim weighting, review cadence, rounding, caps, division progression and correction rules with MLE before enabling automatic publication. Preserve the source inputs and reasons for each approved change.
+Keep competitive Elo, proposed salary and published salary separate. Record the policy version and source inputs for each change. Validate rounding, caps, rankouts, corrections and publication cadence with MLE. Compare the first season's outcomes before deciding whether any additional model is useful.
 
 ### Scrims and matches
 
@@ -54,8 +57,8 @@ The initial requirements described ten scrims worth three points each. Existing 
 | Identity and roles | Shared MLEID mapping, dual-game fixtures, permission tests | Verified linking and cross-game isolation |
 | Maps and queues | Map catalog, history-based selection, four individual slots | Deterministic selection, check-in and recovery tests |
 | Replay validation | Representative replay fixtures, account/map matching, review cases | Reliable parsing and duplicate protection |
-| Placement and Elo | COTD/trophy previews, FFA simulations, independent policy tests | Approved inputs and formulas with reproducible outputs |
-| Salary and eligibility | Versioned expectations, weighted evaluation, audit history | Approved thresholds, corrections and dry-run review |
+| Placement and Elo | COTD/trophy previews, FFA simulations and MLE-style Elo policy tests | Reviewed baseline with reproducible outputs |
+| Salary and eligibility | Salary Elo lookup, match/scrim weighting, audit history | Approved thresholds, corrections and dry-run review |
 | Matches and reporting | Match scoring, ratification, NCPs, public export contracts | End-to-end test and compatible Evidence output |
 
 For each slice, document the contract, write unit and integration tests, run a dry run with synthetic data, and record unresolved policy choices. Use authorized representative data when available. Review behavior with league staff before porting the design to Kinetic's Go/PostgreSQL architecture. Preserve RL regression tests and keep experimental writes isolated.
@@ -64,8 +67,10 @@ For each slice, document the contract, write unit and integration tests, run a d
 
 - Final placement weights and COTD evidence window
 - FFA update cadence, K-factor and tie/DNF treatment
-- Salary-to-time curves and map familiarity progression
-- Match versus scrim weights and minimum evidence for salary changes
+- TM-specific Elo adjustments and match/scrim factors
+- Whether MLE's 14-day salary Elo and division thresholds should carry over unchanged
+- Minimum evidence and salary review cadence
+- Expected-time curves and map familiarity progression remain deferred
 - Eligibility points, rankout rules and salary publication cadence
 - Which Discord, moderation and Evidence contracts are retained at cutover
 
